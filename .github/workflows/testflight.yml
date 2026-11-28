@@ -17,6 +17,7 @@ jobs:
           P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
           BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.BUILD_PROVISION_PROFILE_BASE64 }}
         run: |
+          P12_PASSWORD=$(printf '%s' "$P12_PASSWORD" | tr -d '\r\n')
           CERT_PATH=$RUNNER_TEMP/certificate.p12
           PROFILE_PATH=$RUNNER_TEMP/profile.mobileprovision
           KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db
@@ -60,6 +61,8 @@ jobs:
           API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
           API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
         run: |
+          API_KEY_ID=$(printf '%s' "$API_KEY_ID" | tr -d ' \r\n')
+          API_ISSUER_ID=$(printf '%s' "$API_ISSUER_ID" | tr -d ' \r\n')
           mkdir -p "$HOME/.appstoreconnect/private_keys"
           printf '%s' "$API_PRIVATE_KEY" > "$HOME/.appstoreconnect/private_keys/AuthKey_${API_KEY_ID}.p8"
           xcrun altool --upload-app -f $RUNNER_TEMP/export/MadinahPractice.ipa -t ios --apiKey "$API_KEY_ID" --apiIssuer "$API_ISSUER_ID"
