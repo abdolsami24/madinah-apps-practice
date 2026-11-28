@@ -61,13 +61,16 @@ jobs:
           API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
           API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
         run: |
-          API_KEY_ID=$(printf '%s' "$API_KEY_ID" | tr -d ' \r\n')
-          API_ISSUER_ID=$(printf '%s' "$API_ISSUER_ID" | tr -d ' \r\n')
+          API_KEY_ID=$(printf '%s' "$API_KEY_ID" | tr -cd 'A-Za-z0-9')
+          API_ISSUER_ID=$(printf '%s' "$API_ISSUER_ID" | tr -cd 'A-Za-z0-9-')
+          echo "Key ID length: ${#API_KEY_ID} (Apple key IDs are exactly 10 characters)"
+          echo "Issuer ID length: ${#API_ISSUER_ID} (Apple issuer IDs are exactly 36 characters)"
           mkdir -p "$HOME/.appstoreconnect/private_keys"
           printf '%s' "$API_PRIVATE_KEY" > "$HOME/.appstoreconnect/private_keys/AuthKey_${API_KEY_ID}.p8"
           xcrun altool --upload-app -f $RUNNER_TEMP/export/MadinahPractice.ipa -t ios --apiKey "$API_KEY_ID" --apiIssuer "$API_ISSUER_ID"
 
       - name: Save the IPA as an artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: testflight-ipa
